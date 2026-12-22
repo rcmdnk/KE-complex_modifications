@@ -28,6 +28,13 @@ Switching options must be placed higher than **Vim emulation core part** in **En
 If you want a menu bar icon to notice the mode,
 try [VEM](https://github.com/rcmdnk/VEM).
 
+The current mode is written to `~/.config/vim_emu/mode` at every mode change
+as one of `normal`, `insert`, `visual`, `command` or `search`,
+so that external tools such as VEM can read it.
+(Karabiner-Elements does not expose variables of complex modifications to other programs.)
+The file is not updated at boot, while the mode starts from Insert Mode,
+therefore a file older than the last boot should be treated as `insert`.
+
 ## Keyboards
 Currently, vim_emu supports US.
 

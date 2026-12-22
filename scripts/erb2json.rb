@@ -647,7 +647,34 @@ def vim_emu_mode(normal: 0, visual: 0, visual_line: 0, command: 0, command_w: 0,
   (modes + ["n"]).each do |m|
     data.push({"set_variable": {name: "vim_emu_#{m}", value: eval(m)}})
   end
+
+  # Publish the main mode to a file for external tools (e.g. menu bar icon).
+  # Sub modes (y, d, c, g, z, r, r_cont) keep the last main mode.
+  mode_name = nil
+  vim_emu_mode_names.each do |name, vars|
+    if vars.any? { |m| eval(m) == 1 }
+      mode_name = name
+      break
+    end
+  end
+  data.push(vim_emu_mode_file_command(mode_name)) unless mode_name.nil?
   make_data(data, as_json)
+end
+
+def vim_emu_mode_names
+  {
+    "normal" => ["normal"],
+    "visual" => ["visual", "visual_line"],
+    "command" => ["command", "command_w"],
+    "search" => ["search", "search_input"],
+    "insert" => ["insert"],
+  }
+end
+
+def vim_emu_mode_file_command(mode_name)
+  # Write to a temporary file and rename it, so that readers never see an empty file.
+  dir = "~/.config/vim_emu"
+  {shell_command: "mkdir -p #{dir} && echo #{mode_name} > #{dir}/.mode.$$ && mv -f #{dir}/.mode.$$ #{dir}/mode"}
 end
 
 def vim_emu_esc(source_keys_list, as_json=false)
